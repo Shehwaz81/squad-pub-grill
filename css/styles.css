@@ -33,6 +33,8 @@
   --gutter: clamp(1rem, 3.4vw, 3rem);
   --wrap: 78rem;
   --head-h: clamp(3.75rem, 8.800svh, 5rem);
+  --crest: clamp(3.25rem, 11.300vw, 9.5rem);   /* hanging crest in the desktop header */
+  --crest-top: clamp(.35rem, 1.400svh, .9rem);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -120,8 +122,8 @@ html { scrollbar-color: var(--gold-deep) var(--green-950); }
 }
 .brand { display: flex; align-items: center; gap: clamp(.6rem, 1.6vw, 1.5rem); text-decoration: none; color: var(--gold); }
 .brand-crest {
-  width: clamp(3.25rem, 11.300vw, 9.5rem); height: auto; align-self: flex-start;
-  margin-top: clamp(.35rem, 1.400svh, .9rem);
+  width: var(--crest); height: auto; align-self: flex-start;
+  margin-top: var(--crest-top);
   filter: drop-shadow(0 6px 14px rgb(0 0 0 / .45));
   transition: width .35s var(--ease-out), margin .35s var(--ease-out);
 }
@@ -219,10 +221,15 @@ html { scrollbar-color: var(--gold-deep) var(--green-950); }
 .corner-tl { top: -4px; left: -4px; }
 .corner-tr { top: -4px; right: -4px; transform: scaleX(-1); }
 .paisley { position: absolute; z-index: 3; width: clamp(3rem, 6.200vw, 5.75rem); pointer-events: none; }
-.paisley-l { left: clamp(.25rem, 1.100vw, 1rem); top: 19%; }
+.paisley-l { left: clamp(.25rem, 1.100vw, 1rem); top: max(19%, calc(var(--crest) + var(--crest-top) + 1.25rem)); } /* never under the hanging crest on short screens */
 .paisley-r { right: clamp(.25rem, 1.100vw, 1rem); top: 16.500%; transform: scaleX(-1); }
 
 .arch-wrap { position: relative; grid-row: 2; min-height: 0; margin-top: clamp(.6rem, 1.800svh, 1.1rem); }
+/* Desktop: the nav text sits level with the middle of the hanging crest, below the header box itself.
+   Start the window a clear gap under that text (not under the box), so the arch tip never touches the links. */
+@media (min-width: 941px) {
+  .arch-wrap { margin-top: max(.5rem, calc((var(--crest) + var(--crest-top)) / 2 + .8rem + clamp(1.75rem, 3.800svh, 2.5rem) - var(--head-h) - .45rem - 4px)); }
+}
 .arch { position: absolute; inset: 0; overflow: hidden; clip-path: url(#arch-clip); background: #120d0a; }
 .arch-still, .arch-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .arch-still { object-position: 50% 42%; }
@@ -231,7 +238,7 @@ html { scrollbar-color: var(--gold-deep) var(--green-950); }
 .arch-shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 34%, rgb(10 6 4 / .62) 62%, rgb(8 5 3 / .9) 100%); pointer-events: none; }
 .arch-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .arch-line path { fill: none; stroke: url(#foil-line); stroke-width: 8; filter: drop-shadow(0 2px 5px rgb(0 0 0 / .55)); }
-.arch-finial { position: absolute; left: 50%; top: 6.500%; width: clamp(1.5rem, 2.800vw, 2.5rem); height: clamp(1rem, 1.900vw, 1.7rem); transform: translateX(-50%); color: var(--gold); }
+.arch-finial { position: absolute; left: 50%; top: 5.200%; width: clamp(1.5rem, 2.800vw, 2.5rem); height: clamp(1rem, 1.900vw, 1.7rem); transform: translateX(-50%); color: var(--gold); }
 
 .hero-copy { position: absolute; inset: auto 0 clamp(.75rem, 4.200%, 2.25rem) 0; padding-inline: clamp(.75rem, 4vw, 4rem); text-align: center; }
 .hero-copy h1 {
@@ -563,3 +570,120 @@ html { scrollbar-color: var(--gold-deep) var(--green-950); }
 .rc-alt { font-weight: 600; }
 /* ?static: no animation at all, so a screenshot never catches an entrance mid-way */
 .is-static *, .is-static *::before, .is-static *::after { animation: none !important; transition: none !important; }
+
+/* "Book a party" lands on the enquiry card. On desktop it stops high enough to keep the section title in view;
+   on phones the card itself sits under the header, so the form is the first thing on screen. */
+#party-form { scroll-margin-top: 7.5rem; }
+@media (max-width: 940px) { #party-form { scroll-margin-top: 0; } }
+
+/* ================= final polish (critique of 2026-12-01, desktop and phone) ================= */
+
+/* touch: the page's own press states answer the finger at once; no grey flash, no double-tap wait */
+a, button, input, select, textarea, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.site-nav a:active, .head-phone:active, .band-address:active, .site-foot nav a:active { opacity: .7; }
+.rc-actions .btn:hover { color: var(--gold); }
+@media (hover: hover) and (pointer: fine) { .rc-actions .btn:hover { color: #ffe9a8; } }
+
+/* type: tracking tightens as size grows; wrapped copy avoids one-word last lines */
+.rule-title { letter-spacing: -.005em; }
+.reply-card h3 { letter-spacing: -.01em; }
+.visit-status { line-height: 1.25; }
+.insert-body p, .lead, .rc-intro, .rating { text-wrap: pretty; }
+.foot-pitch { max-width: 36rem; }
+.foot-line span { display: inline-block; }
+.foot-addr { display: block; }
+
+/* rhythm: the same gap follows every section title, and columns start on one line */
+.parties-grid { margin-top: clamp(2rem, 4vw, 3.25rem); }
+.room > .lead { margin-top: 0; }
+
+/* What's On: even gaps between the tilted cards, and every card's text starts level */
+.insert { transform-origin: center; }
+.insert-when span { display: block; }
+
+/* menu: a name takes the width it needs and wraps only when it must */
+.menu-group li { grid-template-columns: minmax(0, max-content) minmax(.75rem, 1fr) auto; }
+.menu-foot { margin-top: 2.5rem; }
+.reply-slim .demo-note { max-width: none; }
+
+/* carousels keep a sideways swipe to themselves */
+.inserts, .dish-strip { overscroll-behavior-x: contain; }
+
+/* small standalone links get a full-height tap area without shifting the layout */
+.rc-alt a, .rc-call a, .foot-small a { display: inline-block; padding-block: .7rem; margin-block: -.7rem; }
+
+/* Reserve a table lands on its card, like Book a party */
+#table-form { scroll-margin-top: 7.5rem; }
+
+/* Visit: one right edge for everything in the column */
+.hours, .rating { max-width: none; }
+.visit-actions { display: grid; grid-template-columns: 1fr 1fr; }
+.visit-actions .btn:last-child { grid-column: 1 / -1; }
+.visit-side .rating { margin-top: 1.25rem; }
+
+@media (min-width: 941px) {
+  /* Parties: the photo column runs the height of the reply card */
+  .room .room-frame img { aspect-ratio: 4 / 3; }
+  .room-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1.5rem; }
+
+  /* Tables: lead above, and the photo fills the column down to the foot of the card */
+  .tables-grid { align-items: stretch; }
+  .tables-grid > form { align-self: start; }
+  .tables-side { display: flex; flex-direction: column; }
+  .tables-side .lead { margin: 0 0 1.5rem; }
+  .tables-side .room-frame { position: relative; flex: 1; min-height: 18rem; }
+  .tables-side .room-frame img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+
+  /* Visit: both columns start on the same line */
+  .visit-grid { align-items: start; }
+  .visit-photo img { aspect-ratio: 4 / 3; }
+}
+
+@media (max-width: 940px) {
+  #table-form { scroll-margin-top: 0; }
+  .tables-side .lead { margin: 0 0 1.25rem; }
+  .room-frame-tall img { aspect-ratio: 16 / 9; }
+  /* Visit on one column: photo, details, then the rating last */
+  .visit-side { display: contents; }
+  .visit-info { order: 1; }
+  .visit-side .rating { order: 2; margin-top: 0; }
+}
+
+/* phone */
+.thumb-bar.is-in.over-form { transform: translateY(110%); }
+@media (max-width: 760px) {
+  .hero-sub span { display: block; }
+  .lead-more { display: none; }
+  .room-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+  .room-tabs .chip { padding-inline: .25rem; font-size: .9375rem; }
+  .room-facts { flex-direction: column; gap: .3rem; }
+  .menu-group li { font-size: 1.0625rem; }
+  .menu-group li.is-shown { background: none; }
+}
+@media (max-width: 560px) { .reply-slim .fields-row { row-gap: .9rem; } }
+@media (min-width: 360px) and (max-width: 560px) {
+  /* short fields share a row, which takes about a screen-height out of the three forms */
+  .fields { grid-template-columns: 1fr 1fr; column-gap: .75rem; }
+  .fields > .field { grid-column: 1 / -1; }
+  .fields > .field.half { grid-column: auto; }
+}
+
+/* people who ask for less transparency get solid bars */
+@media (prefers-reduced-transparency: reduce) {
+  .site-head.is-stuck, .scroll-cue { background: var(--green-950); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* phone fit: grid tracks may shrink below their content, so paired fields and paired buttons never push the page wide */
+.visit-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.visit-actions .btn { min-width: 0; padding-inline: .8em; }
+@media (min-width: 360px) and (max-width: 560px) { .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 400px) {
+  .visit-actions { grid-template-columns: minmax(0, 1fr); }
+  .visit-actions .btn:last-child { grid-column: auto; }
+}
+@media (max-width: 560px) {
+  /* a date field's built-in minimum width must not push it past its half of the row */
+  .field { grid-template-columns: minmax(0, 1fr); }
+  .field input:not([type="checkbox"]), .field select, .field textarea { min-width: 0; }
+  .field-check { grid-template-columns: auto minmax(0, 1fr); }
+}

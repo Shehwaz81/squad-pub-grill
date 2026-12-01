@@ -171,8 +171,8 @@
     const v = tableDate.value;
     const hrs = v ? HOURS[parseISO(v).getDay()] : null;
     tableTime.innerHTML = '';
-    if (!hrs) { tableTime.add(new Option(v ? 'Closed that day' : 'Pick a date first', '')); return; }
-    tableTime.add(new Option('Choose a time', ''));
+    if (!hrs) { tableTime.add(new Option(v ? 'Closed' : 'Pick a date', '')); return; }
+    tableTime.add(new Option('Choose time', ''));
     for (let t = hrs[0]; t <= hrs[1] - 1; t += 0.5) {
       const h = Math.floor(t) % 24, m = t % 1 ? '30' : '00';
       tableTime.add(new Option(`${h % 12 || 12}:${m} ${h < 12 ? 'am' : 'pm'}`));
@@ -268,6 +268,30 @@
       first = false;
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.08 });
     $$('[data-reveal]').forEach((el) => io.observe(el));
+  }
+
+  /* ---------- touch and wayfinding details ---------- */
+  // iOS only shows :active press states when the page listens for touches.
+  document.addEventListener('touchstart', () => {}, { passive: true });
+
+  if ('IntersectionObserver' in window) {
+    // Phone: while a booking form is on screen its own button is the action, so the bottom bar steps aside.
+    const formsInView = new Set();
+    const formWatch = new IntersectionObserver((entries) => {
+      entries.forEach((en) => (en.isIntersecting ? formsInView.add(en.target) : formsInView.delete(en.target)));
+      thumb.classList.toggle('over-form', formsInView.size > 0);
+    }, { rootMargin: '-25% 0px -25% 0px' });
+    $$('form.reply-card').forEach((f) => formWatch.observe(f));
+
+    // The nav marks the section being read.
+    const navLinks = new Map($$('.site-nav a').map((a) => [a.getAttribute('href').slice(1), a]));
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        navLinks.forEach((a, id) => (id === en.target.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    navLinks.forEach((_, id) => { const sec = document.getElementById(id); if (sec) spy.observe(sec); });
   }
 
   /* ---------- liquid cursor: desktop pointers only, never with reduced motion ---------- */

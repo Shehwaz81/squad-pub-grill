@@ -29,7 +29,7 @@
 <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
     <clipPath id="arch-clip" clipPathUnits="objectBoundingBox">
-      <path d="M0,1 L0,.56 C.02,.3 .25,.16 .44,.105 C.47,.095 .49,.06 .5,0 C.51,.06 .53,.095 .56,.105 C.75,.16 .98,.3 1,.56 L1,1 Z"/>
+      <path d="M0,1 L0,.56 C.02,.3 .25,.135 .44,.078 C.47,.069 .49,.043 .5,0 C.51,.043 .53,.069 .56,.078 C.75,.135 .98,.3 1,.56 L1,1 Z"/>
     </clipPath>
     <clipPath id="arch-tall" clipPathUnits="objectBoundingBox">
       <path d="M0,1 L0,.3 C.03,.17 .28,.1 .44,.06 C.47,.052 .49,.035 .5,0 C.51,.035 .53,.052 .56,.06 C.72,.1 .97,.17 1,.3 L1,1 Z"/>
@@ -54,16 +54,16 @@
   </a>
   <nav class="site-nav" id="site-nav" aria-label="Main">
     <a href="#parties">Parties</a>
-    <a href="#tables">Tables</a>
     <a href="#whats-on">What’s On</a>
     <a href="#menu">Menu</a>
+    <a href="#tables">Tables</a>
     <a href="#visit">Visit</a>
   </nav>
   <div class="head-meta">
     <span class="open-status" id="open-status">Thu to Sun from 4 pm</span>
     <a class="head-phone" href="tel:+15192521555"><svg aria-hidden="true"><use href="#i-phone"/></svg>519-252-1555</a>
   </div>
-  <a class="btn btn-gold head-book" href="#parties">Book a party</a>
+  <a class="btn btn-gold head-book" href="#party-form">Book a party</a>
   <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
     <svg class="ico-open" aria-hidden="true"><use href="#i-menu"/></svg>
     <svg class="ico-close" aria-hidden="true"><use href="#i-close"/></svg>
@@ -78,36 +78,115 @@
   <div class="hero-pin">
     <img class="corner corner-tl" src="assets/img/corner.webp" alt="" width="360" height="360">
     <img class="corner corner-tr" src="assets/img/corner.webp" alt="" width="360" height="360">
-    <img class="paisley paisley-l" src="assets/img/paisley.webp" alt="" width="420" height="420">
-    <img class="paisley paisley-r" src="assets/img/paisley.webp" alt="" width="420" height="420">
+    <img class="paisley paisley-l" src="assets/img/paisley.webp" alt="" width="420" height="420" loading="lazy">
+    <img class="paisley paisley-r" src="assets/img/paisley.webp" alt="" width="420" height="420" loading="lazy">
 
     <div class="arch-wrap">
       <div class="arch">
         <picture>
-          <source media="(max-width: 760px)" srcset="assets/img/hero-interior-portrait.webp">
+          <source media="(max-width: 760px)" srcset="assets/img/hero-interior-portrait.webp" width="960" height="1200">
           <!-- matches the scroll film gate in main.js, so the still is the film's first frame -->
-          <source media="(min-width: 941px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" srcset="assets/img/hero-poster.webp">
+          <source media="(min-width: 941px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)" srcset="assets/img/hero-poster.webp" width="1920" height="1080">
           <img class="arch-still" src="assets/img/hero-interior.webp" alt="Inside SQUAD: warm string lights across a black ceiling, a stage with a giant glowing LED wall, tables at the edge of the dance floor." width="2000" height="751" fetchpriority="high">
         </picture>
-        <video class="arch-film" muted playsinline preload="none" tabindex="-1" aria-hidden="true" poster="assets/img/hero-poster.webp"></video>
+        <video class="arch-film" muted playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
         <div class="arch-shade"></div>
         <div class="hero-copy">
           <h1 id="hero-title">You’re invited.</h1>
-          <p class="hero-sub">Birthdays, Diwali, girls’ nights, team nights. Stage, giant LED screen, dance floor.</p>
+          <p class="hero-sub">Birthdays, Diwali, girls’&nbsp;nights, team&nbsp;nights. <span>Stage, giant&nbsp;LED&nbsp;screen, dance&nbsp;floor.</span></p>
         </div>
         <p class="scroll-cue" aria-hidden="true">Scroll to come in <svg><use href="#i-chev"/></svg></p>
       </div>
       <svg class="arch-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,100 L0,56 C2,30 25,16 44,10.500 C47,9.500 49,6 50,0 C51,6 53,9.500 56,10.500 C75,16 98,30 100,56 L100,100" vector-effect="non-scaling-stroke"/>
+        <path d="M0,100 L0,56 C2,30 25,13.5 44,7.8 C47,6.9 49,4.3 50,0 C51,4.3 53,6.9 56,7.8 C75,13.5 98,30 100,56 L100,100" vector-effect="non-scaling-stroke"/>
       </svg>
       <svg class="arch-finial" aria-hidden="true"><use href="#i-lotus"/></svg>
     </div>
 
     <div class="foil-band">
-      <a class="btn btn-green" href="#parties">Book a party <svg aria-hidden="true"><use href="#i-chev"/></svg></a>
-      <a class="btn btn-outline" href="#tables">Reserve a table <svg aria-hidden="true"><use href="#i-chev"/></svg></a>
+      <a class="btn btn-green" href="#party-form">Book a party <svg aria-hidden="true"><use href="#i-chev"/></svg></a>
+      <a class="btn btn-outline" href="#table-form">Reserve a table <svg aria-hidden="true"><use href="#i-chev"/></svg></a>
       <a class="band-address" href="https://www.google.com/maps/dir/?api=1&destination=1056+Wyandotte+St+E+Windsor+ON+N9A+3K2" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>1056 Wyandotte St E, Windsor</a>
     </div>
+  </div>
+</section>
+
+<!-- ================= PARTIES ================= -->
+<section class="section parties" id="parties" aria-labelledby="parties-title">
+  <h2 class="rule-title" id="parties-title" data-reveal><span>Parties</span></h2>
+  <div class="parties-grid">
+    <div class="room" data-reveal>
+      <p class="lead lead-left">One room, set your way. <span class="lead-more">Birthdays, Diwali, girls’ nights, team nights and community events, with the stage, the screen and the floor all yours.</span></p>
+      <div class="room-frame">
+        <img id="room-img" src="assets/img/venue-party.webp" alt="The room dressed for a private party: round tables with marigolds and candles around the dance floor, gold and green balloons by the stage." width="1600" height="905" loading="lazy">
+      </div>
+      <div class="room-tabs" role="group" aria-label="See the room set up for">
+        <button type="button" class="chip is-on" aria-pressed="true" data-room="party" data-alt="The room dressed for a private party: round tables with marigolds and candles around the dance floor, gold and green balloons by the stage.">Private party</button>
+        <button type="button" class="chip" aria-pressed="false" data-room="game" data-alt="The room on a game night: rows of tables and green chairs facing the LED wall, plates of loaded fries on the tables.">Game night</button>
+        <button type="button" class="chip" aria-pressed="false" data-room="table" data-alt="A long table set for a group under the string lights, with shared plates of samosas, Manchurian, loaded fries and pizza.">Group dinner</button>
+      </div>
+      <ul class="room-facts" role="list">
+        <li>A stage with steps</li>
+        <li>A giant LED wall</li>
+        <li>String lights overhead</li>
+        <li>An open dance floor</li>
+        <li>Help planning your night</li>
+      </ul>
+    </div>
+
+    <form class="reply-card" id="party-form" data-reveal style="--d:90ms" novalidate data-kind="Party enquiry" aria-labelledby="party-form-title">
+      <img class="rc-corner rc-tl" src="assets/img/corner.webp" alt="" width="360" height="360" loading="lazy">
+      <img class="rc-corner rc-tr" src="assets/img/corner.webp" alt="" width="360" height="360" loading="lazy">
+      <img class="rc-corner rc-bl" src="assets/img/corner.webp" alt="" width="360" height="360" loading="lazy">
+      <img class="rc-corner rc-br" src="assets/img/corner.webp" alt="" width="360" height="360" loading="lazy">
+      <h3 id="party-form-title">Kindly reply</h3>
+      <p class="rc-intro">Tell us about your night and we’ll call you back to plan it.</p>
+      <div class="fields">
+        <div class="field">
+          <label for="party-occasion">Occasion</label>
+          <select id="party-occasion" name="Occasion" required>
+            <option value="">Choose an occasion</option>
+            <option>Birthday</option>
+            <option>Diwali or festival party</option>
+            <option>Girls’ night</option>
+            <option>Team or work night</option>
+            <option>Community event</option>
+            <option>Something else</option>
+          </select>
+          <p class="err" id="party-occasion-err"></p>
+        </div>
+        <div class="field half">
+          <label for="party-date">Date</label>
+          <input id="party-date" name="Date" type="date" required>
+          <p class="err" id="party-date-err"></p>
+        </div>
+        <div class="field half">
+          <label for="party-guests">Guests</label>
+          <input id="party-guests" name="Guests" type="number" inputmode="numeric" min="2" max="500" placeholder="How many" required>
+          <p class="err" id="party-guests-err"></p>
+        </div>
+        <div class="field">
+          <label for="party-food">Food and drink <span class="opt">optional</span></label>
+          <textarea id="party-food" name="Food and drink" rows="2" placeholder="Vegetarian spread, chaat counter, cake, cocktails…"></textarea>
+        </div>
+        <div class="field">
+          <label for="party-name">Name</label>
+          <input id="party-name" name="Name" type="text" autocomplete="name" required>
+          <p class="err" id="party-name-err"></p>
+        </div>
+        <div class="field">
+          <label for="party-phone">Phone</label>
+          <input id="party-phone" name="Phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="519-555-0123" required>
+          <p class="err" id="party-phone-err"></p>
+        </div>
+      </div>
+      <div class="rc-actions">
+        <button class="btn btn-green" type="submit">Send party request <svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+        <p class="rc-call">Or call <a href="tel:+15192521555">519-252-1555</a></p>
+        <p class="rc-alt"><a href="#table-form">Reserve a table</a></p>
+        <p class="demo-note"><strong>Pitch preview.</strong> Nothing is sent yet. On the live site this goes to SQUAD’s inbox and they confirm by phone.</p>
+      </div>
+    </form>
   </div>
 </section>
 
@@ -121,7 +200,7 @@
       <img src="assets/img/ev-f1.webp" alt="" width="1000" height="667" loading="lazy">
       <div class="insert-body">
         <h3>F1 Night</h3>
-        <p class="insert-when">Last held 21 and 22 November · Las Vegas GP</p>
+        <p class="insert-when"><span>Last held 21 and 22 November</span><span>Las Vegas GP</span></p>
         <p>Race night on the stage LED wall, with the room set up to watch together.</p>
         <button class="link-btn" type="button" data-rsvp="F1 Night">Tell me about the next one <svg aria-hidden="true"><use href="#i-chev"/></svg></button>
       </div>
@@ -130,7 +209,7 @@
       <img src="assets/img/ev-cricket.webp" alt="" width="1000" height="667" loading="lazy">
       <div class="insert-body">
         <h3>Cricket Nights</h3>
-        <p class="insert-when">Match days · on the big screen</p>
+        <p class="insert-when"><span>Match days</span><span>On the big screen</span></p>
         <p>Cricket on the LED wall with the whole squad. Reserve a table and tell us which match.</p>
         <button class="link-btn" type="button" data-rsvp="Cricket Night">Tell me about the next one <svg aria-hidden="true"><use href="#i-chev"/></svg></button>
       </div>
@@ -139,7 +218,7 @@
       <img src="assets/img/ev-chaat.webp" alt="" width="1000" height="667" loading="lazy">
       <div class="insert-body">
         <h3>Chaat Night</h3>
-        <p class="insert-when">Last held 20 to 22 November · with Swaadist Catering</p>
+        <p class="insert-when"><span>Last held 20 to 22 November</span><span>With Swaadist Catering</span></p>
         <p>Unlimited chaat for <strong>$15.99</strong> per person, 5 to 10 pm, with a one-hour table. Reserve to skip the line.</p>
         <button class="link-btn" type="button" data-rsvp="Chaat Night">Tell me about the next one <svg aria-hidden="true"><use href="#i-chev"/></svg></button>
       </div>
@@ -148,7 +227,7 @@
       <img src="assets/img/ev-girls.webp" alt="" width="1000" height="667" loading="lazy">
       <div class="insert-body">
         <h3>Girls’ Night</h3>
-        <p class="insert-when">Last held 28 November · Queens Take Over</p>
+        <p class="insert-when"><span>Last held 28 November</span><span>Queens Take Over</span></p>
         <p>Free registered entry before 9 pm, $10 after 10 pm. Register and your name is on the door.</p>
         <button class="link-btn" type="button" data-rsvp="Girls’ Night">Tell me about the next one <svg aria-hidden="true"><use href="#i-chev"/></svg></button>
       </div>
@@ -192,85 +271,6 @@
       <div class="rc-actions">
         <button class="btn btn-green" type="submit">Add me to the list <svg aria-hidden="true"><use href="#i-chev"/></svg></button>
         <p class="demo-note"><strong>Pitch preview.</strong> Nothing is sent yet. On the live site this goes to SQUAD’s inbox.</p>
-      </div>
-    </form>
-  </div>
-</section>
-
-<!-- ================= PARTIES ================= -->
-<section class="section parties" id="parties" aria-labelledby="parties-title">
-  <h2 class="rule-title" id="parties-title" data-reveal><span>Parties</span></h2>
-  <div class="parties-grid">
-    <div class="room" data-reveal>
-      <p class="lead lead-left">One room, set your way. Birthdays, Diwali, girls’ nights, team nights and community events, with the stage, the screen and the floor all yours.</p>
-      <div class="room-frame">
-        <img id="room-img" src="assets/img/venue-party.webp" alt="The room dressed for a private party: round tables with marigolds and candles around the dance floor, gold and green balloons by the stage." width="1600" height="905" loading="lazy">
-      </div>
-      <div class="room-tabs" role="group" aria-label="See the room set up for">
-        <button type="button" class="chip is-on" aria-pressed="true" data-room="party" data-alt="The room dressed for a private party: round tables with marigolds and candles around the dance floor, gold and green balloons by the stage.">A private party</button>
-        <button type="button" class="chip" aria-pressed="false" data-room="game" data-alt="The room on a game night: rows of tables and green chairs facing the LED wall, plates of loaded fries on the tables.">A game night</button>
-        <button type="button" class="chip" aria-pressed="false" data-room="table" data-alt="A long table set for a group under the string lights, with shared plates of samosas, Manchurian, loaded fries and pizza.">A group dinner</button>
-      </div>
-      <ul class="room-facts" role="list">
-        <li>A stage with steps</li>
-        <li>A giant LED wall</li>
-        <li>String lights overhead</li>
-        <li>An open dance floor</li>
-        <li>Help planning your night</li>
-      </ul>
-    </div>
-
-    <form class="reply-card" id="party-form" data-reveal style="--d:90ms" novalidate data-kind="Party enquiry" aria-labelledby="party-form-title">
-      <img class="rc-corner rc-tl" src="assets/img/corner.webp" alt="" width="360" height="360" loading="lazy">
-      <img class="rc-corner rc-tr" src="assets/img/corner.webp" alt="" width="360" height="360" loading="lazy">
-      <img class="rc-corner rc-bl" src="assets/img/corner.webp" alt="" width="360" height="360" loading="lazy">
-      <img class="rc-corner rc-br" src="assets/img/corner.webp" alt="" width="360" height="360" loading="lazy">
-      <h3 id="party-form-title">Kindly reply</h3>
-      <p class="rc-intro">Tell us about your night and we’ll call you back to plan it.</p>
-      <div class="fields">
-        <div class="field">
-          <label for="party-occasion">Occasion</label>
-          <select id="party-occasion" name="Occasion" required>
-            <option value="">Choose an occasion</option>
-            <option>Birthday</option>
-            <option>Diwali or festival party</option>
-            <option>Girls’ night</option>
-            <option>Team or work night</option>
-            <option>Community event</option>
-            <option>Something else</option>
-          </select>
-          <p class="err" id="party-occasion-err"></p>
-        </div>
-        <div class="field">
-          <label for="party-date">Date</label>
-          <input id="party-date" name="Date" type="date" required>
-          <p class="err" id="party-date-err"></p>
-        </div>
-        <div class="field">
-          <label for="party-guests">Guests</label>
-          <input id="party-guests" name="Guests" type="number" inputmode="numeric" min="2" max="500" placeholder="About how many" required>
-          <p class="err" id="party-guests-err"></p>
-        </div>
-        <div class="field">
-          <label for="party-food">Food and drink <span class="opt">optional</span></label>
-          <textarea id="party-food" name="Food and drink" rows="2" placeholder="Vegetarian spread, chaat counter, cake, cocktails…"></textarea>
-        </div>
-        <div class="field">
-          <label for="party-name">Name</label>
-          <input id="party-name" name="Name" type="text" autocomplete="name" required>
-          <p class="err" id="party-name-err"></p>
-        </div>
-        <div class="field">
-          <label for="party-phone">Phone</label>
-          <input id="party-phone" name="Phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="519-555-0123" required>
-          <p class="err" id="party-phone-err"></p>
-        </div>
-      </div>
-      <div class="rc-actions">
-        <button class="btn btn-green" type="submit">Book a party <svg aria-hidden="true"><use href="#i-chev"/></svg></button>
-        <p class="rc-call">Or call <a href="tel:+15192521555">519-252-1555</a></p>
-        <p class="rc-alt"><a href="#tables">Reserve a table</a></p>
-        <p class="demo-note"><strong>Pitch preview.</strong> Nothing is sent yet. On the live site this goes to SQUAD’s inbox and they confirm by phone.</p>
       </div>
     </form>
   </div>
@@ -379,15 +379,15 @@
       <h3 id="table-form-title">Reserve a table</h3>
       <p class="rc-intro">Dinner with friends or seats for the game. We’re open Thursday to Sunday from 4 pm.</p>
       <div class="fields">
-        <div class="field">
+        <div class="field half">
           <label for="table-date">Date</label>
           <input id="table-date" name="Date" type="date" required aria-describedby="table-date-err">
           <p class="err" id="table-date-err"></p>
         </div>
-        <div class="field">
+        <div class="field half">
           <label for="table-time">Time</label>
           <select id="table-time" name="Time" required>
-            <option value="">Pick a date first</option>
+            <option value="">Pick a date</option>
           </select>
           <p class="err" id="table-time-err"></p>
         </div>
@@ -418,10 +418,10 @@
       </div>
     </form>
     <div class="tables-side" data-reveal style="--d:90ms">
+      <p class="lead lead-left">Bringing the whole squad? Tell us how many and we’ll put the tables together.</p>
       <div class="room-frame room-frame-tall">
         <img src="assets/img/venue-table.webp" alt="A long table set for a group under the string lights, with the LED stage glowing in the background." width="1600" height="905" loading="lazy">
       </div>
-      <p class="lead lead-left">Bringing the whole squad? Tell us how many and we’ll put the tables together.</p>
     </div>
   </div>
 </section>
@@ -430,8 +430,11 @@
 <section class="section visit" id="visit" aria-labelledby="visit-title">
   <h2 class="rule-title" id="visit-title" data-reveal><span>Visit</span></h2>
   <div class="visit-grid" data-reveal>
-    <div class="visit-photo">
-      <img src="assets/img/exterior-dusk.webp" alt="SQUAD Pub &amp; Grill at dusk: a charcoal building with teal trim, lit aqua signs and the lion crest, the door open." width="1600" height="905" loading="lazy">
+    <div class="visit-side">
+      <div class="visit-photo">
+        <img src="assets/img/exterior-dusk.webp" alt="SQUAD Pub &amp; Grill at dusk: a charcoal building with teal trim, lit aqua signs and the lion crest, the door open." width="1600" height="905" loading="lazy">
+      </div>
+      <p class="rating">Rated <strong>4.6 out of 5</strong> on Google from 27 reviews. Guests keep mentioning the vibe, the friendly staff and the parties.</p>
     </div>
     <div class="visit-info">
       <p class="visit-status" id="visit-status" aria-live="polite"></p>
@@ -455,7 +458,6 @@
         <a class="btn btn-ghost" href="tel:+15192521555"><svg aria-hidden="true"><use href="#i-phone"/></svg>519-252-1555</a>
         <a class="btn btn-ghost" href="https://www.instagram.com/squadpubandgrill/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-insta"/></svg>@squadpubandgrill</a>
       </div>
-      <p class="rating">Rated <strong>4.6 out of 5</strong> on Google from 27 reviews. Guests keep mentioning the vibe, the friendly staff and the parties.</p>
     </div>
   </div>
 </section>
@@ -464,18 +466,18 @@
 
 <footer class="site-foot">
   <img src="assets/crest.svg" alt="SQUAD Pub &amp; Grill" width="120" height="120" loading="lazy">
-  <p class="foot-line">Good Food. Good Drinks. Your Squad.</p>
+  <p class="foot-line"><span>Good Food.</span> <span>Good Drinks.</span> <span>Your Squad.</span></p>
   <nav aria-label="Footer">
-    <a href="#parties">Parties</a><a href="#tables">Tables</a><a href="#whats-on">What’s On</a><a href="#menu">Menu</a><a href="#visit">Visit</a>
+    <a href="#parties">Parties</a><a href="#whats-on">What’s On</a><a href="#menu">Menu</a><a href="#tables">Tables</a><a href="#visit">Visit</a>
   </nav>
-  <p class="foot-small">1056 Wyandotte St E, Windsor · <a href="tel:+15192521555">519-252-1555</a> · <a href="https://www.instagram.com/squadpubandgrill/" target="_blank" rel="noopener">Instagram</a></p>
+  <p class="foot-small"><span class="foot-addr">1056 Wyandotte St E, Windsor</span> <a href="tel:+15192521555">519-252-1555</a> · <a href="https://www.instagram.com/squadpubandgrill/" target="_blank" rel="noopener">Instagram</a></p>
   <p class="foot-small foot-pitch">Concept site prepared for SQUAD Pub &amp; Grill. The room, food and exterior images are AI-generated from photos of the venue for this preview. Booking forms do not send anything yet.</p>
 </footer>
 
 <nav class="thumb-bar" aria-label="Quick actions">
   <a href="tel:+15192521555"><svg aria-hidden="true"><use href="#i-phone"/></svg>Call</a>
   <a href="https://www.google.com/maps/dir/?api=1&destination=1056+Wyandotte+St+E+Windsor+ON+N9A+3K2" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg>Directions</a>
-  <a class="thumb-book" href="#parties">Book a party</a>
+  <a class="thumb-book" href="#party-form">Book a party</a>
 </nav>
 
 <canvas id="fluid" aria-hidden="true"></canvas>
