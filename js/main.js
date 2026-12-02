@@ -294,9 +294,9 @@
     navLinks.forEach((_, id) => { const sec = document.getElementById(id); if (sec) spy.observe(sec); });
   }
 
-  /* ---------- liquid cursor: desktop pointers only, never with reduced motion ---------- */
+  /* ---------- liquid cursor for desktop pointers, liquid swipe for touch screens; never with reduced motion ---------- */
   whenSized(() => {
-    if (!wideMouse()) return;
+    if (!wideMouse() && (reduced || !matchMedia('(pointer: coarse)').matches)) return;
     const s = document.createElement('script');
     s.src = 'js/fluid.js';
     document.head.append(s);

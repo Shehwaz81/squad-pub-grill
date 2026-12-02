@@ -546,8 +546,10 @@ html { scrollbar-color: var(--gold-deep) var(--green-950); }
 }
 
 /* ---------- liquid cursor canvas ---------- */
-#fluid { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .6s ease; }
-#fluid.is-on { opacity: .9; }
+/* No fade on the canvas itself: still water is black, and black is invisible under screen blending, so switching it on
+   is seamless and the first move shows at once. Hidden while still, so an idle page pays nothing for the blend. */
+#fluid { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: .9; visibility: hidden; }
+#fluid.is-on { visibility: visible; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
