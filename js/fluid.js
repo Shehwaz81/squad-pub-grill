@@ -1,15 +1,17 @@
 /* Liquid cursor and liquid swipe: a small WebGL2 stable-fluids simulation in SQUAD's gold and aqua.
    Loaded by main.js for mouse pointers on wide screens and for touch screens, never with reduced motion.
-   The canvas uses mix-blend-mode: screen, so black means "nothing here". */
+   Desktop: the canvas uses mix-blend-mode: screen, so black means "nothing here".
+   Touch: the canvas is an ordinary transparent layer (no blend mode, which is what made phones stutter), and the
+   simulation runs a lighter tuning: a smaller grid, no swirl passes, fewer pressure steps, quick fades. */
 (() => {
   'use strict';
   const canvas = document.getElementById('fluid');
   if (!canvas) return;
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
+  const coarse = matchMedia('(pointer: coarse)').matches; // a touch screen: liquid swipe instead of liquid cursor
+  const gl = canvas.getContext('webgl2', { alpha: coarse, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' });
   if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return;
 
-  const coarse = matchMedia('(pointer: coarse)').matches; // a touch screen: liquid swipe instead of liquid cursor
-  const SIM = 128, DYE = 512, PRESSURE_ITERS = coarse ? 10 : 14, CURL = 18, FORCE = 4000, IDLE_MS = coarse ? 2600 : 4500;
+  const SIM = coarse ? 96 : 128, DYE = 512, PRESSURE_ITERS = coarse ? 6 : 14, CURL = 18, FORCE = 4000, IDLE_MS = coarse ? 900 : 4500;
   const COLORS = [[0.89, 0.74, 0.38], [0.37, 0.84, 0.78]]; // foil gold, crest aqua
 
   const VERT = `#version 300 es
@@ -38,8 +40,9 @@ void main(){ o = vec4(.5 * (R(vel).x - L(vel).x + T(vel).y - B(vel).y), 0., 0., 
 void main(){ o = vec4((L(pres).x + R(pres).x + B(pres).x + T(pres).x - texture(div, uv).x) * .25, 0., 0., 1.); }`,
     grad: `uniform sampler2D pres, vel;
 void main(){ o = vec4(texture(vel, uv).xy - .5 * vec2(R(pres).x - L(pres).x, T(pres).x - B(pres).x), 0., 1.); }`,
-    show: `uniform sampler2D dye;
-void main(){ o = vec4(1. - exp(-texture(dye, uv).rgb * 1.5), 1.); }`,
+    // veil 0: opaque, for screen blending. veil 1: premultiplied alpha, so the bare canvas lays the light over the page.
+    show: `uniform sampler2D dye; uniform float veil;
+void main(){ vec3 c = 1. - exp(-texture(dye, uv).rgb * 1.5); o = vec4(c, mix(1., max(c.r, max(c.g, c.b)), veil)); }`,
   };
 
   const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -74,7 +77,7 @@ void main(){ o = vec4(1. - exp(-texture(dye, uv).rgb * 1.5), 1.); }`,
   let vel, dye, curl, div, pres, aspect = 1, builtW = 0;
   function build() {
     builtW = innerWidth;
-    // the water is soft by nature, so a phone draws it at one canvas pixel per CSS pixel and blends far fewer pixels per frame
+    // a glow is soft by nature, so a phone draws it at one canvas pixel per CSS pixel
     const dpr = coarse ? 1 : Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
     aspect = canvas.width / canvas.height;
@@ -101,24 +104,31 @@ void main(){ o = vec4(1. - exp(-texture(dye, uv).rgb * 1.5), 1.); }`,
 
   function step(dt) {
     const px = [1 / vel.read.w, 1 / vel.read.h];
-    run('curl', curl, { px, vel: vel.read });
-    run('vort', vel.write, { px, vel: vel.read, curl, dt, strength: CURL }); vel.swap();
+    if (!coarse) { // a thread that lives half a second never gets to swirl, so phones skip the work
+      run('curl', curl, { px, vel: vel.read });
+      run('vort', vel.write, { px, vel: vel.read, curl, dt, strength: CURL }); vel.swap();
+    }
     run('div', div, { px, vel: vel.read });
     for (let i = 0; i < PRESSURE_ITERS; i++) { run('pressure', pres.write, { px, pres: pres.read, div }); pres.swap(); }
     run('grad', vel.write, { px, pres: pres.read, vel: vel.read }); vel.swap();
-    run('advect', vel.write, { px, vel: vel.read, src: vel.read, dt, fade: 0.9 }); vel.swap();
-    run('advect', dye.write, { px, vel: vel.read, src: dye.read, dt, fade: 1.7 }); dye.swap();
-    run('show', null, { px, dye: dye.read });
+    run('advect', vel.write, { px, vel: vel.read, src: vel.read, dt, fade: coarse ? 2.5 : 0.9 }); vel.swap();
+    // on touch the thread fades fast, and faster still once the finger lifts, so nothing hangs while the page coasts
+    run('advect', dye.write, { px, vel: vel.read, src: dye.read, dt, fade: coarse ? (finger ? 5 : 8) : 1.7 }); dye.swap();
+    run('show', null, { px, dye: dye.read, veil: coarse ? 1 : 0 });
   }
 
   let last = 0, lastMove = 0, running = false, dead = false, frames = 0, slow = 0;
-  const points = new Map(); // last position per pointer: 'mouse' or a touch identifier
+  let mouse = null;  // where the mouse trail last ended
+  let finger = null; // the one touch allowed to draw: where it was last reported, and the page's scroll position then
+  let pen = null;    // where the finger's thread last ended
   function frame(t) {
-    // calibration: a phone that spends a third of its frames under 20fps gives the effect up rather than drag the scroll
-    if (coarse && t - last > 50) slow++;
-    if (++frames === 120) { dead = slow > 40; frames = slow = 0; }
-    if (dead || document.hidden || t - lastMove > IDLE_MS) { running = false; canvas.classList.remove('is-on'); points.delete('mouse'); return; }
-    step(Math.min((t - last) / 1000, 1 / 30)); last = t;
+    const dt = Math.min((t - last) / 1000, 1 / 30);
+    // calibration: scrolling always wins. A phone that runs a quarter of sixty frames under 30fps loses the effect for good.
+    if (coarse && t - last > 34) slow++;
+    if (coarse && ++frames === 60) { dead = slow > 15; frames = slow = 0; }
+    if (finger && finger.armed && !dead) trace(Math.max(dt, 1 / 120), t);
+    if (dead || document.hidden || t - lastMove > IDLE_MS) { running = false; canvas.classList.remove('is-on'); mouse = pen = null; return; }
+    step(dt); last = t;
     requestAnimationFrame(frame);
   }
   function wake() {
@@ -128,55 +138,68 @@ void main(){ o = vec4(1. - exp(-texture(dye, uv).rgb * 1.5), 1.); }`,
     requestAnimationFrame(frame);
   }
 
-  const tint = (gain) => { const mix = Math.sin(performance.now() / 1400) * 0.5 + 0.5; return COLORS[0].map((c, i) => (c * (1 - mix) + COLORS[1][i] * mix) * gain); };
   const splat = (buf, point, color, radius) => { run('splat', buf.write, { px: [0, 0], src: buf.read, point, color, radius, aspect }); buf.swap(); };
+  const smooth = (a, b, v) => { const x = Math.min(Math.max((v - a) / (b - a), 0), 1); return x * x * (3 - 2 * x); };
 
-  // One move of a pointer: push the water along it and leave dye behind. A touch stroke is a little wider than
-  // the cursor's (a thumb hides a cursor-sized trail) but fainter, because on a phone it crosses the text being
-  // read; it is also filled in between samples, so a fast flick draws a ribbon and not a row of dots.
-  function stroke(id, clientX, clientY, touch) {
-    const x = clientX / innerWidth, y = 1 - clientY / innerHeight, from = points.get(id);
-    points.set(id, [x, y]);
-    if (!from || dead) return;
-    const dx = x - from[0], dy = y - from[1];
-    if (!dx && !dy) return;
-    wake();
-    const steps = touch ? Math.min(Math.ceil(Math.hypot(dx * aspect, dy) / 0.03), 12) : 1;
-    const speed = Math.min(Math.hypot(dx, dy) / steps * 40, 1);
-    const color = tint(touch ? 0.02 + speed * 0.07 : 0.04 + speed * 0.16);
-    const push = [dx * FORCE * aspect / steps, dy * FORCE / steps, 0];
+  /* ---------- liquid cursor: the mouse pushes the water and leaves gold-to-aqua dye ---------- */
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const x = e.clientX / innerWidth, y = 1 - e.clientY / innerHeight;
+    if (mouse) {
+      const dx = x - mouse[0], dy = y - mouse[1];
+      if (dx || dy) {
+        wake();
+        const speed = Math.min(Math.hypot(dx, dy) * 40, 1), mix = Math.sin(performance.now() / 1400) * 0.5 + 0.5;
+        const color = COLORS[0].map((c, i) => (c * (1 - mix) + COLORS[1][i] * mix) * (0.04 + speed * 0.16));
+        splat(vel, [x, y], [dx * FORCE * aspect, dy * FORCE, 0], 0.0009);
+        splat(dye, [x, y], color, 0.0016);
+      }
+    }
+    mouse = [x, y];
+  }, { passive: true });
+
+  /* ---------- liquid swipe: a finger draws a thin thread of foil gold that is gone in under half a second ---------- */
+  // Drawn once per frame, never in the touch handlers. Where the finger is now: its last reported place, moved by
+  // however far the page has scrolled since (the page follows a dragging finger exactly, and Android reports that
+  // finger only a few times a second). The thread is laid down per distance, not per event, so a resting or slow
+  // finger leaves next to nothing and a flick leaves an even line; the water is pushed at a fraction of the finger's
+  // speed, so the thread drifts on in the direction of the flick after the lift.
+  const THREAD = 0.0001, WAKE = 0.0005, GAP = 0.009; // dye and push radii, and dot spacing, in screen heights
+  function trace(dt, t) {
+    const at = [finger.x / innerWidth, 1 - (finger.y - (scrollY - finger.s)) / innerHeight], from = pen;
+    pen = at;
+    if (!from) return;
+    const dx = at[0] - from[0], dy = at[1] - from[1], len = Math.hypot(dx * aspect, dy);
+    if (len < 1e-4) return;
+    lastMove = t;
+    const steps = Math.min(Math.ceil(len / GAP), 14), part = Math.min(len / steps / GAP, 1); // part: how much of a full-spaced dot each dot is
+    const ink = 0.24 * smooth(0.1, 1.2, len / dt) * part, k = 0.035 * SIM * part / dt;
+    const color = COLORS[0].map((c) => c * ink), push = [dx * aspect * k, dy * k, 0];
     for (let i = 1; i <= steps; i++) {
       const point = [from[0] + dx * i / steps, from[1] + dy * i / steps];
-      splat(vel, point, push, touch ? 0.0014 : 0.0009);
-      splat(dye, point, color, touch ? 0.0022 : 0.0016);
+      splat(vel, point, push, WAKE);
+      splat(dye, point, color, THREAD);
     }
   }
 
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') stroke('mouse', e.clientX, e.clientY, false); }, { passive: true });
-
   // Touch events, not pointer events: the browser cancels a touch pointer as soon as the page starts to scroll.
-  // `finger` is the single touch that may be dragging the page: its last reported place and the scroll position then.
-  let finger = null;
-  const track = (e) => { const t = e.touches[0]; finger = e.touches.length === 1 ? { id: t.identifier, x: t.clientX, y: t.clientY, s: scrollY } : null; };
+  // The thread belongs to the green card stock: a touch that starts on a control, a form or one of the bars draws nothing,
+  // and neither does a tap (it starts only after 10px of travel) or a pinch.
+  const DRY = 'a, button, input, select, textarea, label, summary, form, .site-head, .thumb-bar';
   addEventListener('touchstart', (e) => {
-    track(e);
-    for (const t of e.changedTouches) {
-      points.set(t.identifier, [t.clientX / innerWidth, 1 - t.clientY / innerHeight]); // a fresh start, never a line from a stale touch
-      // the water answers on touch-down, before any movement: one faint drop under the finger
-      if (finger && !dead) { wake(); splat(dye, points.get(t.identifier), tint(0.12), 0.0012); }
-    }
+    const t = e.touches[0]; pen = null;
+    finger = e.touches.length === 1 && !e.target.closest(DRY) ? { id: t.identifier, x0: t.clientX, y0: t.clientY, x: t.clientX, y: t.clientY, s: scrollY, armed: false } : null;
   }, { passive: true });
   addEventListener('touchmove', (e) => {
-    track(e);
-    if (!finger) { for (const t of e.changedTouches) points.set(t.identifier, [t.clientX / innerWidth, 1 - t.clientY / innerHeight]); return; } // two fingers are a pinch, not a swipe
-    stroke(finger.id, finger.x, finger.y, true);
+    const t = e.touches[0];
+    if (!finger || e.touches.length !== 1 || t.identifier !== finger.id) { finger = null; return; }
+    finger.x = t.clientX; finger.y = t.clientY; finger.s = scrollY;
+    if (!finger.armed && Math.hypot(t.clientX - finger.x0, t.clientY - finger.y0) < 10) return;
+    finger.armed = true; wake();
   }, { passive: true });
-  const lifted = (e) => { track(e); for (const t of e.changedTouches) points.delete(t.identifier); };
+  const lifted = () => { finger = pen = null; };
   addEventListener('touchend', lifted, { passive: true });
   addEventListener('touchcancel', lifted, { passive: true });
-  // While a finger drags the page, Android reports its moves only a few times a second, but the page follows the
-  // finger on every frame: between reports, read the finger's place off the scroll so the trail stays under it.
-  addEventListener('scroll', () => { if (finger) stroke(finger.id, finger.x, finger.y - (scrollY - finger.s), true); }, { passive: true });
 
   let resizeTimer;
   addEventListener('resize', () => {

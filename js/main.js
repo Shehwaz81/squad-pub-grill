@@ -296,9 +296,13 @@
 
   /* ---------- liquid cursor for desktop pointers, liquid swipe for touch screens; never with reduced motion ---------- */
   whenSized(() => {
-    if (!wideMouse() && (reduced || !matchMedia('(pointer: coarse)').matches)) return;
-    const s = document.createElement('script');
-    s.src = 'js/fluid.js';
-    document.head.append(s);
+    const load = () => { const s = document.createElement('script'); s.src = 'js/fluid.js'; document.head.append(s); };
+    if (wideMouse()) return load();
+    if (reduced || !matchMedia('(pointer: coarse)').matches) return;
+    // phones: never on Save-Data or a low-memory device, and only once the page has loaded and gone quiet,
+    // so setting up the water never competes with the first paint or the first scroll
+    if ((navigator.connection && navigator.connection.saveData) || navigator.deviceMemory <= 2) return;
+    const later = () => ('requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 2500 }) : setTimeout(load, 1200));
+    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
   });
 })();
