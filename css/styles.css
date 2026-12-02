@@ -546,13 +546,8 @@ html { scrollbar-color: var(--gold-deep) var(--green-950); }
 }
 
 /* ---------- liquid cursor canvas ---------- */
-/* No fade on the canvas itself: still water is black, and black is invisible under screen blending, so switching it on
-   is seamless and the first move shows at once. Hidden while still, so an idle page pays nothing for the blend. */
-#fluid { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: .9; visibility: hidden; }
-#fluid.is-on { visibility: visible; }
-/* Touch screens: no blend mode. The script draws the swipe with its own transparency, so the phone composites one plain
-   layer and never has to blend a full screen against the scrolling page. */
-@media (pointer: coarse) { #fluid { mix-blend-mode: normal; opacity: 1; } }
+#fluid { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity .6s ease; }
+#fluid.is-on { opacity: .9; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
