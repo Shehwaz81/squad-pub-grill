@@ -687,3 +687,37 @@ a, button, input, select, textarea, label { -webkit-tap-highlight-color: transpa
   .field input:not([type="checkbox"]), .field select, .field textarea { min-width: 0; }
   .field-check { grid-template-columns: auto minmax(0, 1fr); }
 }
+
+/* ---------- concept notice ----------
+   A bar fixed to the top edge of every screen, so the page cannot pass as SQUAD's own site.
+   Everything that sits at the top edge (the header, the hero frame, the pinned film, the phone menu,
+   the sticky dish) starts below it by --note-h. When the owner takes the site on, remove this block
+   and the <p class="concept-note"> in index.html; nothing else depends on it. */
+:root { --note-h: 1.75rem; }
+.concept-note {
+  position: fixed; inset: 0 0 auto 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center; height: var(--note-h); padding: 0 var(--gutter);
+  background: var(--green-950); color: var(--ivory); box-shadow: 0 1px 0 rgb(226 188 98 / .35);
+  font-size: .8125rem; line-height: 1.2; letter-spacing: .01em; text-align: center;
+}
+html { scroll-padding-top: calc(5.5rem + var(--note-h)); }
+.skip:focus { top: calc(1rem + var(--note-h)); }
+.site-head { top: var(--note-h); }
+.hero-pin { margin-top: calc(var(--note-h) + clamp(.25rem, .500vw, .45rem)); min-height: calc(100svh - var(--note-h) - 2 * clamp(.25rem, .500vw, .45rem)); }
+.has-scrub .hero-pin { top: calc(var(--note-h) + clamp(.25rem, .500vw, .45rem)); height: calc(100svh - var(--note-h) - 2 * clamp(.25rem, .500vw, .45rem)); min-height: 0; }
+.dish { top: calc(6.5rem + var(--note-h)); }
+@media (max-width: 940px) {
+  /* The phone menu is placed from the screen's top edge until the header turns to blurred glass,
+     and from the header's own top edge after that (a blurred box positions what is inside it). */
+  .site-nav { top: calc(3.75rem + var(--note-h)); }
+  .site-head.is-stuck .site-nav { top: 3.75rem; }
+}
+@media (max-width: 940px) and (prefers-reduced-transparency: reduce) {
+  .site-head.is-stuck .site-nav { top: calc(3.75rem + var(--note-h)); }
+}
+@media (max-width: 700px) {
+  :root { --note-h: 2.5rem; }
+  .concept-note { justify-content: flex-start; font-size: .75rem; text-align: left; }
+}
+@media (max-width: 350px) { :root { --note-h: 3.4rem; } }
+@media print { .concept-note { position: static; } }
